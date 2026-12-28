@@ -185,6 +185,45 @@
   --chart-ref: #5fd39a;
 }
 
+/* Color-blind friendly charts, chosen in Settings. The Okabe–Ito palette keeps
+   every line, point and series at >= 3:1 against --chart-surface, and axis
+   text at >= 4.5:1, in both themes. */
+:root[data-chart-palette="colorblind"] {
+  --chart-line: #0072b2;
+  --chart-point: #0072b2;
+  --chart-ref: #00806a;
+  --series-1: #0072b2;
+  --series-2: #d55e00;
+  --series-3: #00806a;
+  --series-4: #a0568c;
+  --series-5: #7a5a00;
+}
+
+:root[data-chart-palette="colorblind"][data-theme="dark"],
+:root[data-chart-palette="colorblind"].dark {
+  --chart-line: #56b4e9;
+  --chart-point: #56b4e9;
+  --chart-ref: #4fd1a1;
+  --series-1: #56b4e9;
+  --series-2: #f0846e;
+  --series-3: #4fd1a1;
+  --series-4: #dfa6d6;
+  --series-5: #e8c268;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-chart-palette="colorblind"]:not([data-theme="light"]) {
+    --chart-line: #56b4e9;
+    --chart-point: #56b4e9;
+    --chart-ref: #4fd1a1;
+    --series-1: #56b4e9;
+    --series-2: #f0846e;
+    --series-3: #4fd1a1;
+    --series-4: #dfa6d6;
+    --series-5: #e8c268;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1197,6 +1236,88 @@ button.hash-status-failed {
   font-weight: 600;
 }
 
+/* protocol-wide announcement banner (components/AnnouncementBanner.tsx) */
+.announcement {
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.announcement-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+.announcement-message {
+  flex: 1 1 240px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.announcement-dismiss {
+  margin-left: auto;
+}
+
+/* reporter map (components/ReporterMap.tsx) */
+.reporter-map {
+  margin-top: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+.reporter-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.reporter-map-bg {
+  fill: var(--sea-bg);
+}
+.reporter-map-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.reporter-map-equator {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.reporter-map-marker {
+  fill: var(--sea);
+  fill-opacity: 0.78;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  cursor: default;
+}
+.reporter-map-marker:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.reporter-locations {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+.reporter-location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.reporter-location-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 /* live updates banner (components/LiveUpdates.tsx) */
 .live-banner {
   position: sticky;
@@ -2102,6 +2223,139 @@ button.filter-toggle {
 }
 @media (prefers-reduced-motion: reduce) {
   .cookie-banner {
+    animation: none;
+  }
+}
+
+/* toast notifications (components/Toaster.tsx, lib/toast.ts) */
+.toaster {
+  position: fixed;
+  z-index: 55;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(24rem, calc(100% - var(--space-6)));
+  pointer-events: none;
+}
+.toaster-region {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.toast-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--sea);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-toast);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  pointer-events: auto;
+  animation: toast-in 160ms ease-out;
+}
+.toast-info {
+  border-inline-start-color: var(--sea);
+}
+.toast-success {
+  border-inline-start-color: var(--ok);
+}
+.toast-error {
+  border-inline-start-color: var(--bad);
+}
+.toast-pending {
+  border-inline-start-color: var(--warn);
+}
+.toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.toast-copy {
+  min-width: 0;
+}
+.toast-title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+.toast-message {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.toast-action {
+  display: inline-block;
+  margin-top: var(--space-1);
+}
+.toast-close {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+.toast-close:hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+.toast-spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border: 2px solid var(--line);
+  border-top-color: var(--sea);
+  border-radius: 50%;
+  animation: toast-spin 900ms linear infinite;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 480px) {
+  .toaster {
+    inset-inline: var(--space-3);
+    inset-block-start: var(--space-3);
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  .toast-spinner {
     animation: none;
   }
 }

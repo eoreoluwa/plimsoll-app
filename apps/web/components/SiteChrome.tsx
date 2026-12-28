@@ -9,10 +9,10 @@ import { config, explorer } from "@/lib/config";
 import { loadIndexerStatus, type IndexerStatus } from "@/lib/data";
 import { handleGlobalShortcut } from "@/lib/keyboard-shortcuts";
 import { RPC_POLL_MS, loadRpcStatus, rpcStatusLabel, type RpcStatus } from "@/lib/rpc-status";
-import { toggleTheme } from "@/lib/theme";
 import { SearchPalette } from "./SearchPalette";
 import { ShortcutDialog } from "./ShortcutDialog";
 import { ThemeToggle } from "./ThemeToggle";
+import { useTheme } from "./ThemeProvider";
 import { PlimsollMark } from "./ui";
 
 const NAV = [
@@ -46,6 +46,12 @@ export function Header() {
   const search = useRef<HTMLInputElement>(null);
   const shortcutsDialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const { resolvedTheme, setTheme } = useTheme();
+  // The key handler is registered once, so it reads the current theme through a ref.
+  const themeRef = useRef({ resolvedTheme, setTheme });
+  useEffect(() => {
+    themeRef.current = { resolvedTheme, setTheme };
+  }, [resolvedTheme, setTheme]);
 
   const openShortcuts = () => {
     const active = document.activeElement;
@@ -77,11 +83,10 @@ export function Header() {
     const onKeyDown = (event: KeyboardEvent) => {
       handleGlobalShortcut(event, {
         focusSearch: () => search.current?.focus(),
-        toggleTheme: () =>
-          toggleTheme(
-            document.documentElement,
-            window.matchMedia("(prefers-color-scheme: dark)").matches,
-          ),
+        toggleTheme: () => {
+          const current = themeRef.current;
+          current.setTheme(current.resolvedTheme === "dark" ? "light" : "dark");
+        },
         refresh: () => window.location.reload(),
         openCheatsheet: openShortcuts,
         closeCheatsheet: closeShortcuts,
@@ -159,6 +164,16 @@ export function Header() {
         </form>
         <SearchPalette />
         <div className="header-actions">
+          <button
+            type="button"
+            className="secondary shortcut-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={shortcutsOpen}
+            aria-keyshortcuts="?"
+            onClick={openShortcuts}
+          >
+            Shortcuts <kbd aria-hidden="true">?</kbd>
+          </button>
           <ThemeToggle />
           <button
             ref={button}
